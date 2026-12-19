@@ -1261,6 +1261,17 @@
   height: auto;
   overflow: hidden;
 }
+/* Pantallas LED: la salida se dibuja con su tamaño exacto en píxeles en una
+   posición fija de la señal, sin escalar (ver ProjectionPage). */
+.projection-page.projection-page-exact {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.projection-page-exact > .projection-viewport {
+  position: absolute;
+  aspect-ratio: auto;
+}
 @media (max-width: 1250px) {
   .songs-page {
     grid-template-columns:

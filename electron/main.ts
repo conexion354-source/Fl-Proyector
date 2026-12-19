@@ -27,6 +27,7 @@ import { AppDatabase } from "./database.js";
 import { startRemoteServer } from "./server.js";
 import { NativePowerPoint } from "./powerpointNative.js";
 import {
+  fixedAspectRatio,
   initialProjectionState,
   type BibleDisplaySettings,
   type ChurchSettings,
@@ -1160,16 +1161,7 @@ function projectionViewport(settings: DisplaySettings) {
     : floatingPreview
       ? Math.min(540, target.bounds.height)
       : target.bounds.height;
-  const ratio =
-    settings.aspectRatio === "16:9"
-      ? 16 / 9
-      : settings.aspectRatio === "16:10"
-        ? 16 / 10
-        : settings.aspectRatio === "4:3"
-          ? 4 / 3
-          : settings.aspectRatio === "custom"
-            ? 16 / 9
-            : null;
+  const ratio = fixedAspectRatio(settings.aspectRatio);
   if (ratio) {
     if (width / height > ratio) width = height * ratio;
     else height = width / ratio;
@@ -1366,10 +1358,8 @@ function closeLiveAudienceWindow() {
 }
 
 function previewAspectRatio(settings: DisplaySettings) {
-  if (settings.aspectRatio === "16:10") return 16 / 10;
-  if (settings.aspectRatio === "4:3") return 4 / 3;
-  if (settings.aspectRatio === "custom" || settings.aspectRatio === "16:9")
-    return 16 / 9;
+  const fixed = fixedAspectRatio(settings.aspectRatio);
+  if (fixed) return fixed;
   const viewport = projectionViewport(settings);
   return viewport.width / Math.max(1, viewport.height);
 }

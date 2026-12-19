@@ -1222,13 +1222,14 @@ export function SettingsPanel({
                 >
                   <Select
                     label="Relación de aspecto"
-                    value={settings.aspectRatio as "auto" | "16:9" | "16:10" | "4:3"}
+                    value={settings.aspectRatio as "auto" | "16:9" | "16:10" | "4:3" | "3:1"}
                     onChange={(aspectRatio) => setSettings((value) => ({ ...value, aspectRatio }))}
                     options={[
                       { value: "auto", label: "Automática" },
                       { value: "16:9", label: "16:9 (panorámica)" },
                       { value: "16:10", label: "16:10" },
                       { value: "4:3", label: "4:3 (proyector clásico)" },
+                      { value: "3:1", label: "3:1 (pantalla LED ancha)" },
                     ]}
                   />
                 </SettingRow>
@@ -1240,11 +1241,51 @@ export function SettingsPanel({
                     options={[
                       { value: "display", label: "Nativa de la pantalla" },
                       { value: "1920x1080", label: "1920 × 1080 (Full HD)" },
+                      { value: "1536x512", label: "1536 × 512 (LED 3:1)" },
                       { value: "1280x720", label: "1280 × 720 (HD)" },
                       { value: "1024x768", label: "1024 × 768" },
                     ]}
                   />
                 </SettingRow>
+                <SettingRow
+                  title="Posición en la señal"
+                  description={
+                    (settings.outputPlacement ?? "fit") === "fit"
+                      ? "La imagen se centra y se ajusta a toda la pantalla."
+                      : "Para pantallas LED: la imagen sale con su tamaño exacto, sin escalar. Usalo cuando el controlador LED toma solo un recuadro de la señal."
+                  }
+                >
+                  <Select
+                    label="Posición en la señal"
+                    value={settings.outputPlacement ?? "fit"}
+                    onChange={(outputPlacement) => setSettings((value) => ({ ...value, outputPlacement }))}
+                    options={[
+                      { value: "fit", label: "Centrada y ajustada" },
+                      { value: "top-left", label: "Tamaño exacto, arriba a la izquierda" },
+                      { value: "offset", label: "Tamaño exacto, posición X/Y" },
+                    ]}
+                  />
+                </SettingRow>
+                {settings.outputPlacement === "offset" && (
+                  <SettingRow title="Desplazamiento" description="Píxeles desde la esquina superior izquierda de la señal.">
+                    <NumberBox
+                      label="Desplazamiento X"
+                      value={settings.outputOffsetX ?? 0}
+                      min={0}
+                      max={7680}
+                      suffix="X"
+                      onChange={(outputOffsetX) => setSettings((value) => ({ ...value, outputOffsetX }))}
+                    />
+                    <NumberBox
+                      label="Desplazamiento Y"
+                      value={settings.outputOffsetY ?? 0}
+                      min={0}
+                      max={4320}
+                      suffix="Y"
+                      onChange={(outputOffsetY) => setSettings((value) => ({ ...value, outputOffsetY }))}
+                    />
+                  </SettingRow>
+                )}
                 <SettingRow title="Color sin contenido" description="Se ve cuando no hay fondo ni texto en el aire.">
                   <ColorPicker
                     label="Color sin contenido"

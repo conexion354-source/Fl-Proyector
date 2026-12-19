@@ -126,9 +126,19 @@ export type DisplayInfo = {
   primary: boolean;
 };
 export type DisplaySettings = {
-  aspectRatio: "auto" | "16:9" | "16:10" | "4:3" | "custom";
+  aspectRatio: "auto" | "16:9" | "16:10" | "4:3" | "3:1" | "custom";
   backgroundColor: string;
-  resolution: "display" | "1920x1080" | "1280x720" | "1024x768";
+  resolution: "display" | "1920x1080" | "1536x512" | "1280x720" | "1024x768";
+  /**
+   * Dónde se dibuja la salida dentro de la señal de video.
+   * "fit": centrada y ajustada a la ventana (comportamiento original).
+   * "top-left" / "offset": tamaño exacto en píxeles, para controladores LED
+   * que muestran solo un recuadro de una señal más grande (p. ej. 1536×512
+   * dentro de 1920×1080).
+   */
+  outputPlacement: "fit" | "top-left" | "offset";
+  outputOffsetX: number;
+  outputOffsetY: number;
   mainDisplayId: number | null;
   thirdDisplayEnabled: boolean;
   thirdDisplayId: number | null;
@@ -233,6 +243,9 @@ export const initialDisplaySettings: DisplaySettings = {
   aspectRatio: "auto",
   backgroundColor: "#000000",
   resolution: "display",
+  outputPlacement: "fit",
+  outputOffsetX: 0,
+  outputOffsetY: 0,
   mainDisplayId: null,
   thirdDisplayEnabled: false,
   thirdDisplayId: null,
@@ -241,6 +254,23 @@ export const initialDisplaySettings: DisplaySettings = {
   presentationEngine: "powerpoint",
   uiScale: 0,
 };
+/** Proporción fija elegida en la configuración, o null en "auto". */
+export function fixedAspectRatio(aspectRatio: DisplaySettings["aspectRatio"]) {
+  switch (aspectRatio) {
+    case "16:9":
+    case "custom":
+      return 16 / 9;
+    case "16:10":
+      return 16 / 10;
+    case "4:3":
+      return 4 / 3;
+    case "3:1":
+      return 3;
+    default:
+      return null;
+  }
+}
+
 export const initialChurchSettings: ChurchSettings = {
   name: "Mi Iglesia",
   address: "",
