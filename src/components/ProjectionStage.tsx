@@ -12,7 +12,7 @@ import {
   type PowerPointViewerHandle,
 } from "pptx-react-viewer";
 import type { ProjectionState } from "../../shared/types";
-import { clampImageZoom } from "../../shared/types";
+import { clampImageZoom, isUltraWideOutput } from "../../shared/types";
 
 type Props = {
   state: ProjectionState;
@@ -144,8 +144,15 @@ export function ProjectionStage({
   );
   // Library backgrounds fill the complete output. A video started from a
   // meeting is content, however, so it must retain its original proportion.
+  // On ultra-wide outputs (LED 3:1) a 16:9 background would be visibly
+  // stretched by "fill", so it is cropped to cover the canvas instead. Normal
+  // 16:9 / 16:10 / 4:3 outputs keep their original behaviour.
   const requestedMediaFit =
-    state.background.kind === "video" && !state.video.loop ? "contain" : "fill";
+    state.background.kind === "video" && !state.video.loop
+      ? "contain"
+      : isUltraWideOutput(outputViewport)
+        ? "cover"
+        : "fill";
   const [previousMediaFit, setPreviousMediaFit] = useState<
     "cover" | "contain" | "fill"
   >("fill");

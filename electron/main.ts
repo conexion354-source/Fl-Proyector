@@ -1120,6 +1120,25 @@ function scheduleLiveAudienceFrame() {
   }, 500);
 }
 
+/**
+ * With an exact-size LED output the projection window is larger than the
+ * canvas (e.g. 1536×512 inside 1920×1080). Capture only the canvas so viewers
+ * do not receive the unused black part of the signal.
+ */
+function liveCaptureRect(win: BrowserWindow): Electron.Rectangle | undefined {
+  const settings = database.getDisplaySettings();
+  const placement = settings.outputPlacement ?? "fit";
+  if (placement === "fit") return undefined;
+  const { width, height } = state.outputViewport;
+  const x = placement === "offset" ? Math.max(0, Math.round(Number(settings.outputOffsetX) || 0)) : 0;
+  const y = placement === "offset" ? Math.max(0, Math.round(Number(settings.outputOffsetY) || 0)) : 0;
+  const [contentWidth, contentHeight] = win.getContentSize();
+  // Same fallback as ProjectionPage: if the canvas does not fit, the page is
+  // in fitted mode and the whole window is the projection.
+  if (x + width > contentWidth + 1 || y + height > contentHeight + 1) return undefined;
+  return { x, y, width: Math.round(width), height: Math.round(height) };
+}
+
 async function captureLiveAudienceFrame() {
   if (!remoteServer?.needsLiveFrame(currentLiveState())) return;
   const source = projectionWindow && !projectionWindow.isDestroyed()
@@ -1131,7 +1150,7 @@ async function captureLiveAudienceFrame() {
         : null;
   if (!source) return;
   try {
-    const captured = await source.webContents.capturePage();
+    const captured = await source.webContents.capturePage(liveCaptureRect(source));
     const size = captured.getSize();
     const resized = size.width > 960
       ? captured.resize({ width: 960, quality: "good" })

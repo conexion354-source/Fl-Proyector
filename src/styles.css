@@ -1181,6 +1181,9 @@ html[data-theme="light"] .sidebar .sidebar-toggle:hover {
 .projection-background > .projection-media-fit-fill {
   object-fit: fill !important;
 }
+.projection-background > .projection-media-fit-cover {
+  object-fit: cover !important;
+}
 .projection-background > .projection-media-fit-contain {
   object-fit: contain !important;
 }

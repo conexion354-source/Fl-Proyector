@@ -55,6 +55,7 @@ import {
   initialDisplaySettings,
   initialProjectionState,
   clampImageZoom,
+  fitOutputSize,
   MAX_IMAGE_ZOOM,
   type ImageZoom,
   type DisplayInfo,
@@ -164,12 +165,14 @@ export function App() {
     ) ??
     status.displays.find((display) => !display.primary) ??
     status.displays.find((display) => display.primary);
-  const previewAspectRatio =
-    activeDisplaySettings.aspectRatio === "auto"
-      ? `${previewDisplay?.cssWidth || 16} / ${previewDisplay?.cssHeight || 9}`
-      : activeDisplaySettings.aspectRatio === "custom"
-        ? "16 / 9"
-        : activeDisplaySettings.aspectRatio.replace(":", " / ");
+  // Same canvas the projector really draws (resolution + aspect ratio), so a
+  // 1536×512 LED output on a 1920×1080 signal is previewed as 3:1, not 16:9.
+  const previewOutputSize = fitOutputSize(
+    activeDisplaySettings,
+    previewDisplay?.cssWidth || 1920,
+    previewDisplay?.cssHeight || 1080,
+  );
+  const previewAspectRatio = `${previewOutputSize.width} / ${previewOutputSize.height}`;
   const liveAudienceUrl = status.remoteUrls[0] && liveAudienceStatus.code
     ? `${status.remoteUrls[0]}/live/${liveAudienceStatus.code}`
     : "";
@@ -834,7 +837,9 @@ export function App() {
             </div>}
             <span>
               {activeDisplaySettings.aspectRatio === "auto"
-                ? `${previewDisplay?.width || 0}×${previewDisplay?.height || 0}`
+                ? activeDisplaySettings.resolution === "display"
+                  ? `${previewDisplay?.width || 0}×${previewDisplay?.height || 0}`
+                  : `${previewOutputSize.width}×${previewOutputSize.height}`
                 : activeDisplaySettings.aspectRatio === "custom"
                   ? "16:9"
                   : activeDisplaySettings.aspectRatio}

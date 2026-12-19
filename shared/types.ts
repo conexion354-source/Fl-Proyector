@@ -271,6 +271,29 @@ export function fixedAspectRatio(aspectRatio: DisplaySettings["aspectRatio"]) {
   }
 }
 
+/**
+ * Tamaño del lienzo de salida para un monitor de `hostWidth × hostHeight`,
+ * con la misma regla que usa el proceso principal: la resolución pedida no
+ * supera al monitor y luego se aplica la proporción fija, si la hay.
+ */
+export function fitOutputSize(settings: DisplaySettings, hostWidth: number, hostHeight: number) {
+  const requested =
+    settings.resolution === "display" ? null : settings.resolution.split("x").map(Number);
+  let width = requested ? Math.min(requested[0], hostWidth) : hostWidth;
+  let height = requested ? Math.min(requested[1], hostHeight) : hostHeight;
+  const ratio = fixedAspectRatio(settings.aspectRatio);
+  if (ratio) {
+    if (width / height > ratio) width = height * ratio;
+    else height = width / ratio;
+  }
+  return { width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) };
+}
+
+/** Lienzos muy anchos y bajos (p. ej. pantallas LED 3:1). */
+export function isUltraWideOutput(viewport: { width: number; height: number }) {
+  return viewport.width / Math.max(1, viewport.height) >= 2;
+}
+
 export const initialChurchSettings: ChurchSettings = {
   name: "Mi Iglesia",
   address: "",
