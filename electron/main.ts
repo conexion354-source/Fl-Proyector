@@ -173,6 +173,16 @@ let updateStatus: UpdateStatus = {
 
 const bundledReleaseHistory: ReleaseHistoryEntry[] = [
   {
+    version: "10.12.8",
+    title: "Pantallas LED 3:1",
+    publishedAt: "2026-12-20T00:00:00Z",
+    changes: [
+      "Nueva relación de aspecto 3:1 y resolución 1536 × 512 para pantallas LED anchas.",
+      "Nueva opción Posición en la señal: tamaño exacto arriba a la izquierda o en una posición X/Y, para controladores LED que toman un recuadro de la señal.",
+      "En pantallas muy anchas los fondos llenan la pantalla sin estirarse, y la vista en vivo y la transmisión muestran la forma real de la salida.",
+    ],
+  },
+  {
     version: "10.11.52",
     title: "Instalador de macOS corregido",
     publishedAt: "2026-11-02T00:00:00Z",
